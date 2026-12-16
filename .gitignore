@@ -36,3 +36,10 @@ fastlane/test_output
 PreviewAssets.xcassets
 Secrets.plist
 *.plist.secret
+
+# Firebase Cloud Functions (Gemini proxy)
+firebase/functions/node_modules/
+firebase/.firebase/
+firebase/firebase-debug.log
+firebase/firebase-debug.*.log
+.firebaserc

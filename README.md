@@ -54,23 +54,23 @@
       <br/><sub>Food Log</sub>
     </td>
     <td align="center">
-      <img src="Screenshots/screenshot_scanner.png" width="200"/>
-      <br/><sub>Food Scanner</sub>
-    </td>
-    <td align="center">
       <img src="Screenshots/screenshot_widget.png" width="200"/>
-      <br/><sub>App Widget</sub>
+      <br/><sub>Home Screen Widgets</sub>
     </td>
   </tr>
 </table>
 </div>
+
+> All screenshots above are real Simulator captures of the running app, not mockups.
+> The food scanner uses the device camera and isn't pictured here since the
+> Simulator has none — see the Vision Food Scanner feature below.
 
 ---
 
 ## Features
 
 ### 🤖 AI-Powered Daily Insights
-VitaSync sends your real biometric data to Google Gemini 2.5 Flash every night and generates a warm, specific, actionable health insight — referenced to your actual numbers. No generic advice.
+VitaSync sends your biometric data to a Firebase Cloud Function proxy every night, which forwards a server-built prompt to Google Gemini 2.5 Flash and returns a warm, specific, actionable health insight — referenced to your actual numbers. No generic advice, and no Gemini API key ever ships inside the app (see [Architecture](#architecture)).
 
 ### 💓 Passive HealthKit Integration  
 Reads steps, resting heart rate, HRV, and sleep automatically from Apple Health. No manual logging. Uses `async let` concurrent fetching for sub-second data loading across all 4 metrics simultaneously.
@@ -89,6 +89,9 @@ Four WidgetKit widget sizes including lock screen `accessoryRectangular` and `ac
 
 ### 🎙️ Siri Integration
 `AppIntent` allows users to ask "Hey Siri, get my health status with VitaSync." Returns a spoken summary plus a custom SwiftUI `HealthSnippetView` with live metrics.
+
+### 🎨 A Real Type & Color System
+A small semantic type scale (`Font.vitaStat`, `.vitaEyebrow`, `.vitaHeadline`, `.vitaBody`...) built on Dynamic Type text styles — not fixed pixel sizes — so every screen reaches for the same handful of styles instead of ad-hoc `.font()` calls. Stat numbers (steps, bpm, kcal) use the rounded SF design to read as data at a glance; section labels get a shared "eyebrow" style (uppercase + tracking). Shared across the app **and** the widget extension target. See [`Typography.swift`](VitaSyncApp/Resources/Typography.swift).
 
 ---
 
@@ -119,7 +122,12 @@ VitaSync follows **MVVM** with a clean service layer:
 HealthKit ──► HealthKitService ──► HomeViewModel
                                         │
                                         ▼
-                               GeminiService (REST)
+                             GeminiService (REST, X-App-Token)
+                                        │
+                                        ▼
+                     Firebase Cloud Function proxy (/firebase)
+                     — holds the real Gemini key as a secret,
+                       builds the prompt, calls Gemini itself —
                                         │
                                         ▼
                                SwiftData + App Groups
@@ -129,6 +137,10 @@ HealthKit ──► HealthKitService ──► HomeViewModel
                           HomeView            WidgetKit
                        (instant load)     (lock screen)
 ```
+
+> The app never calls `generativelanguage.googleapis.com` directly and
+> never contains a Gemini API key — see [`/firebase`](firebase/README.md)
+> for the proxy that does, and why.
 
 ---
 
@@ -145,7 +157,8 @@ HealthKit ──► HealthKitService ──► HomeViewModel
 | **WidgetKit** | 4 widget families including lock screen |
 | **Swift Charts** | Animated area + line trend charts |
 | **App Intents** | Siri voice query integration |
-| **Gemini API** | LLM insight generation (2.5 Flash) |
+| **Gemini API** | LLM insight generation (2.5 Flash), called server-side only |
+| **Firebase Cloud Functions** | Gemini proxy — holds the real API key, never shipped in the app |
 | **App Groups** | App ↔ Widget data bridging |
 
 ---
@@ -160,7 +173,8 @@ VitaSync/
 ├── Resources/
 │   ├── VitaSyncColors.swift     # Brand color system
 │   ├── WidgetDataStore.swift    # App Groups bridge (shared target)
-│   └── Secrets.swift            # API key loader (Secrets.plist gitignored)
+│   ├── Secrets.swift            # Proxy URL + app token loader (Secrets.plist gitignored)
+│   └── Secrets.plist.template   # Shape of the (gitignored) Secrets.plist
 ├── Services/
 │   ├── HealthKitService.swift   # HKHealthStore queries
 │   ├── GeminiService.swift      # REST client + prompt engineering
@@ -172,41 +186,62 @@ VitaSync/
 │   ├── Trends/                  # Swift Charts screens
 │   ├── Food/                    # Scanner + food log
 │   └── Onboarding/             # 4-page onboarding flow
-└── VitaSyncWidget/              # Widget extension target
-    ├── VitaSyncWidget.swift     # Timeline provider
-    └── VitaSyncWidgetViews.swift
+├── VitaSyncWidget/              # Widget extension target
+│   ├── VitaSyncWidget.swift     # Timeline provider
+│   └── VitaSyncWidgetViews.swift
+└── firebase/                    # Gemini proxy (holds the real API key)
+    ├── firebase.json
+    └── functions/
+        └── index.js             # Server-built prompt + Gemini call
 ```
 
 ---
 
 ## Setup
 
-### Prerequisites
-- Xcode 16+
-- iOS 17+ device or Simulator
-- Google AI Studio account (free)
-- Apple Developer account (free personal team works)
+### Quick start — run it locally
+No backend, API key, or account is required to build and explore the app.
 
-### Installation
 ```bash
-# 1. Clone the repo
 git clone https://github.com/manishj9/VitaSync.git
 cd VitaSync
-
-# 2. Create your Secrets.plist
-cp Secrets.plist.template Secrets.plist
-# Add your Gemini API key inside Secrets.plist
-
-# 3. Open in Xcode
 open VitaSync.xcodeproj
 ```
 
-### Getting a Gemini API Key
+Build and run on a Simulator or device. Onboarding, HealthKit sync, Trends
+charts, the food log, and the widget all work immediately. The only screen
+that needs the step below is the AI insight card on Home (it falls back to
+a friendly placeholder until then).
 
-1. Go to [aistudio.google.com](https://aistudio.google.com)
-2. Click **Get API Key** → **Create API Key**
-3. Select or create a project with billing enabled (free tier)
-4. Copy the key into `Secrets.plist` under `GEMINI_API_KEY`
+### Optional — enable live AI insights
+The Gemini API key is **never shipped in the app**. Instead, the app calls a
+small Firebase Cloud Function proxy that holds the key server-side — this
+repo includes that proxy ([`/firebase`](firebase)) as a demonstration of the
+architecture, not a dependency you must deploy to run the app.
+
+To wire up real insights:
+
+**Prerequisites:** a Google AI Studio account (free), a Firebase project
+(free Spark plan works), and the [Firebase CLI](https://firebase.google.com/docs/cli)
+(`npm install -g firebase-tools`).
+
+```bash
+# Deploy the proxy (holds the real API key server-side)
+cd firebase && firebase login && firebase use --add
+firebase functions:secrets:set GEMINI_API_KEY
+openssl rand -hex 32   # generate a token, then:
+firebase functions:secrets:set APP_PROXY_TOKEN
+firebase deploy --only functions
+cd ..
+
+# Point the app at it — Secrets.plist holds the proxy URL + app token,
+# never a Gemini key
+cp VitaSyncApp/Resources/Secrets.plist.template VitaSyncApp/Resources/Secrets.plist
+# Fill in PROXY_BASE_URL (from the deploy output) and PROXY_APP_TOKEN
+```
+
+See [`firebase/README.md`](firebase/README.md) for the full proxy setup,
+secret rotation, and optional App Check hardening.
 
 ### Secrets.plist format
 ```xml
@@ -215,13 +250,18 @@ open VitaSync.xcodeproj
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>GEMINI_API_KEY</key>
-    <string>YOUR_KEY_HERE</string>
+    <key>PROXY_BASE_URL</key>
+    <string>https://us-central1-YOUR_PROJECT_ID.cloudfunctions.net</string>
+    <key>PROXY_APP_TOKEN</key>
+    <string>YOUR_APP_PROXY_TOKEN</string>
 </dict>
 </plist>
 ```
 
-> ⚠️ `Secrets.plist` is in `.gitignore` and will never be committed.
+> ⚠️ `Secrets.plist` is in `.gitignore` and will never be committed. Unlike
+> the old design, even if this file leaked, it would only expose an
+> app-identifying token for this one proxy endpoint — never the real,
+> billed Gemini API key, which lives only in Firebase Secret Manager.
 
 ---
 
@@ -238,18 +278,21 @@ async let sleepHours = healthKit.fetchLastNightSleep()
 steps = await steps
 ```
 
-### Gemini prompt engineering
-```swift
-"""
-You are VitaSync, a warm personal health coach AI.
-- Steps today: \(steps)
-- Resting HR: \(Int(restingHR)) bpm  
-- HRV: \(Int(hrv)) ms
-- Sleep: \(String(format: "%.1f", sleepHours)) hours
+### Gemini prompt engineering (server-side, in `firebase/functions/index.js`)
+The prompt is built **in the Cloud Function**, not on the device, from
+numeric inputs the function clamps to sane physiological ranges — the app
+only sends `{ steps, restingHR, hrv, sleepHours }` as JSON, never prompt
+text, so a client can't inject arbitrary instructions into what gets sent
+to Gemini:
+```js
+`You are VitaSync, a warm personal health coach AI.
+- Steps today: ${steps}
+- Resting HR: ${Math.round(restingHR)} bpm
+- HRV: ${Math.round(hrv)} ms
+- Sleep: ${sleepHours.toFixed(1)} hours
 
-Write exactly 2 complete sentences. Reference at least 
-one actual number. End with one actionable suggestion.
-"""
+Write exactly 2 complete sentences. Reference at least
+one actual number. End with one actionable suggestion.`
 ```
 
 ### App Groups widget bridge

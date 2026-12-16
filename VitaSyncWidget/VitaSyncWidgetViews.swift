@@ -31,11 +31,10 @@ struct SmallWidgetView: View {
             // Steps — primary metric
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(entry.data.steps.formatted())")
-                    .font(.title2)
-                    .fontWeight(.medium)
+                    .font(.vitaStat(.title2))
                     .foregroundStyle(.primary)
                 Text("steps today")
-                    .font(.caption2)
+                    .font(.vitaMicro)
                     .foregroundStyle(.secondary)
             }
 
@@ -156,8 +155,7 @@ struct MiniMetric: View {
     var body: some View {
         VStack(spacing: 1) {
             Text(value)
-                .font(.caption2)
-                .fontWeight(.medium)
+                .font(.vitaStat(.caption2))
             Text(unit)
                 .font(.system(size: 8))
                 .foregroundStyle(.secondary)
@@ -176,8 +174,7 @@ struct MetricPill: View {
                 .font(.system(size: 9))
                 .foregroundStyle(.secondary)
             Text(value)
-                .font(.caption2)
-                .fontWeight(.medium)
+                .font(.vitaStat(.caption2))
             Text(unit)
                 .font(.system(size: 9))
                 .foregroundStyle(.secondary)

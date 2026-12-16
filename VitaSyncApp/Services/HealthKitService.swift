@@ -90,8 +90,141 @@ class HealthKitService {
         }
     }
     
+    // MARK: - Historical day-by-day queries (for Trends)
+
+    /// Daily step totals for each of the last `days` days, oldest first.
+    func fetchStepsHistory(days: Int) async -> [HealthDataPoint] {
+        await fetchDailyQuantityHistory(
+            type: HKQuantityType(.stepCount),
+            unit: .count(),
+            statistic: .sum,
+            days: days,
+            label: "steps"
+        )
+    }
+
+    /// Daily resting heart rate average for each of the last `days` days.
+    func fetchRestingHRHistory(days: Int) async -> [HealthDataPoint] {
+        await fetchDailyQuantityHistory(
+            type: HKQuantityType(.restingHeartRate),
+            unit: HKUnit(from: "count/min"),
+            statistic: .average,
+            days: days,
+            label: "bpm"
+        )
+    }
+
+    /// Daily HRV (SDNN) average for each of the last `days` days.
+    func fetchHRVHistory(days: Int) async -> [HealthDataPoint] {
+        await fetchDailyQuantityHistory(
+            type: HKQuantityType(.heartRateVariabilitySDNN),
+            unit: .secondUnit(with: .milli),
+            statistic: .average,
+            days: days,
+            label: "ms"
+        )
+    }
+
+    /// Total asleep hours for each of the last `days` nights, oldest first.
+    func fetchSleepHistory(days: Int) async -> [HealthDataPoint] {
+        guard days > 0, HKHealthStore.isHealthDataAvailable() else { return [] }
+
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard let startDate = calendar.date(byAdding: .day, value: -(days - 1), to: today) else {
+            return []
+        }
+
+        let type = HKCategoryType(.sleepAnalysis)
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: Date())
+
+        let samples: [HKCategorySample] = await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: type,
+                predicate: predicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: nil
+            ) { _, samples, _ in
+                continuation.resume(returning: (samples as? [HKCategorySample]) ?? [])
+            }
+            self.store.execute(query)
+        }
+
+        // Group asleep duration by the day each sample ended (the night it belongs to).
+        var secondsByDay: [Date: Double] = [:]
+        for sample in samples where sample.value != HKCategoryValueSleepAnalysis.inBed.rawValue {
+            let day = calendar.startOfDay(for: sample.endDate)
+            secondsByDay[day, default: 0] += sample.endDate.timeIntervalSince(sample.startDate)
+        }
+
+        // Always return exactly `days` points, in order, even for days with no data.
+        return (0..<days).compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: startDate) else {
+                return nil
+            }
+            return HealthDataPoint(date: day, value: (secondsByDay[day] ?? 0) / 3600, label: "h")
+        }
+    }
+
+    // MARK: - Private helpers (historical)
+
+    private enum DailyStatistic {
+        case sum
+        case average
+    }
+
+    private func fetchDailyQuantityHistory(
+        type: HKQuantityType,
+        unit: HKUnit,
+        statistic: DailyStatistic,
+        days: Int,
+        label: String
+    ) async -> [HealthDataPoint] {
+        guard days > 0, HKHealthStore.isHealthDataAvailable() else { return [] }
+
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard
+            let startDate = calendar.date(byAdding: .day, value: -(days - 1), to: today),
+            let endDate = calendar.date(byAdding: .day, value: 1, to: today)
+        else {
+            return []
+        }
+
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate)
+        let options: HKStatisticsOptions = statistic == .sum ? .cumulativeSum : .discreteAverage
+
+        return await withCheckedContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: type,
+                quantitySamplePredicate: predicate,
+                options: options,
+                anchorDate: startDate,
+                intervalComponents: DateComponents(day: 1)
+            )
+
+            query.initialResultsHandler = { _, results, error in
+                guard error == nil, let results else {
+                    continuation.resume(returning: [])
+                    return
+                }
+
+                var points: [HealthDataPoint] = []
+                results.enumerateStatistics(from: startDate, to: endDate) { stats, _ in
+                    let value = statistic == .sum
+                        ? (stats.sumQuantity()?.doubleValue(for: unit) ?? 0)
+                        : (stats.averageQuantity()?.doubleValue(for: unit) ?? 0)
+                    points.append(HealthDataPoint(date: stats.startDate, value: value, label: label))
+                }
+                continuation.resume(returning: points)
+            }
+
+            self.store.execute(query)
+        }
+    }
+
     // MARK: - Private helpers
-    
+
     private func fetchSum(type: HKQuantityType,
                           predicate: NSPredicate,
                           unit: HKUnit) async -> Double {

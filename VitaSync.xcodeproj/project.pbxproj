@@ -58,6 +58,8 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Assets.xcassets,
+				Resources/Typography.swift,
+				Resources/VitaSyncColors.swift,
 				Resources/WidgetDataStore.swift,
 			);
 			target = 6950B7C32F751EAD00810714 /* VitaSyncWidgetExtension */;

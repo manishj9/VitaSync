@@ -25,10 +25,9 @@ struct FoodEntryRowView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(.vitaHeadline)
                 Text(entry.date.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
+                    .font(.vitaCaption)
                     .foregroundStyle(.secondary)
             }
 
@@ -36,11 +35,10 @@ struct FoodEntryRowView: View {
 
             VStack(alignment: .trailing, spacing: 2) {
                 Text("\(entry.estimatedCalories)")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(.vitaStat(.subheadline))
                     .foregroundStyle(Color.vitaMint)
                 Text("kcal")
-                    .font(.caption2)
+                    .font(.vitaMicro)
                     .foregroundStyle(.tertiary)
             }
         }

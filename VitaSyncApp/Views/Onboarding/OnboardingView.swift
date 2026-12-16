@@ -16,25 +16,25 @@ struct OnboardingView: View {
             icon: "waveform.path.ecg",
             title: "Meet VitaSync",
             subtitle: "Your personal AI health coach that understands your body — automatically.",
-            color: Color(hex: "6B4FD8")
+            color: .vitaPrimary
         ),
         OnboardingPage(
             icon: "heart.fill",
             title: "Reads your health data",
             subtitle: "VitaSync connects to Apple Health to track steps, heart rate, HRV, and sleep — no manual logging.",
-            color: Color(hex: "E05C5C")
+            color: .vitaNegative
         ),
         OnboardingPage(
             icon: "sparkles",
             title: "AI insights, every morning",
             subtitle: "Gemini AI analyzes your data overnight and generates a personalized health insight before you wake up.",
-            color: Color(hex: "9B7FF4")
+            color: .vitaPrimaryLight
         ),
         OnboardingPage(
             icon: "camera.fill",
             title: "Scan your meals",
             subtitle: "Point your camera at any food and VitaSync identifies it and logs estimated calories instantly.",
-            color: Color(hex: "A8F0C6")
+            color: .vitaMint
         )
     ]
 
@@ -129,8 +129,7 @@ struct OnboardingPageView: View {
             // Text
             VStack(spacing: 16) {
                 Text(page.title)
-                    .font(.title)
-                    .fontWeight(.medium)
+                    .font(.system(.title, design: .default, weight: .bold))
                     .multilineTextAlignment(.center)
 
                 Text(page.subtitle)

@@ -24,6 +24,9 @@ extension Color {
     // Soft purple tint for card backgrounds
     static let vitaTint         = Color(hex: "6B4FD8").opacity(0.08)
 
+    // Negative/attention accent — used only for a "worse than before" trend
+    static let vitaNegative     = Color(hex: "E05C5C")
+
     // Hex initializer — lives here, used by all static colors above
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
