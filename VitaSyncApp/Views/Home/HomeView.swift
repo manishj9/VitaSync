@@ -41,8 +41,7 @@ struct HomeView: View {
                     HStack{
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(greeting), \(userName)")
-                                .font(.title2)
-                                .fontWeight(.medium)
+                                .font(.vitaTitle)
                             Text(Date.now.formatted(date: .complete, time: .omitted))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -68,8 +67,7 @@ struct HomeView: View {
                 
                 // Metrics Grid
                 Text("Today's Metrics")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .vitaEyebrowStyle()
                     .foregroundStyle(.secondary)
                 
                 if viewModel.isLoading {
@@ -128,8 +126,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Food log")
-                            .font(.subheadline)
-                            .fontWeight(.medium)
+                            .vitaEyebrowStyle()
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button {
@@ -140,7 +137,7 @@ struct HomeView: View {
                                     .font(.system(size: 12))
                                 Text("Scan meal")
                                     .font(.caption)
-                                    .fontWeight(.medium)
+                                    .fontWeight(.semibold)
                             }
                             .foregroundStyle(Color.vitaPrimary)
                             .padding(.horizontal, 12)

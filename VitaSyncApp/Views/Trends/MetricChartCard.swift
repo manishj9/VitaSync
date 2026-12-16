@@ -25,8 +25,10 @@ struct MetricChartCard: View {
     
     private var trendPercent: Double {
         guard data.count >= 2 else { return 0 }
-        let first = data.prefix(data.count / 2).reduce(0) {$0 + $1.value } / Double(data.count / 2)
-        let last = data.suffix(data.count / 2).reduce(0) {$0 + $1.value } / Double(data.count / 2)
+        let half = data.count / 2
+        let first = data.prefix(half).reduce(0) { $0 + $1.value } / Double(half)
+        let last = data.suffix(half).reduce(0) { $0 + $1.value } / Double(half)
+        guard first != 0 else { return 0 }
         return ((last - first) / first) * 100
     }
     
@@ -46,34 +48,30 @@ struct MetricChartCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.subheadline)
-                        .fontWeight(.medium)
+                        .vitaEyebrowStyle()
                         .foregroundStyle(.secondary)
-                    
+
                     HStack(alignment: .lastTextBaseline, spacing: 4) {
                         Text(formatAverage())
-                            .font(.title2)
-                            .fontWeight(.medium)
+                            .font(.vitaStat())
                         Text(unit)
-                            .font(.caption)
+                            .font(.vitaCaption)
                             .foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
-                
+
                 // Trend Badge
                 HStack(spacing: 4) {
                     Image(systemName: trendIsPositive ? "arrow.up.right" : "arrow.down.right")
                         .font(.system(size: 10, weight: .bold))
                     Text(trendLabel)
-                        .font(.caption2)
-                        .fontWeight(.medium)
+                        .font(.vitaMicro)
                 }
-                .foregroundStyle(trendIsPositive ? Color.vitaMint : Color(hex: "E05C5C"))
+                .foregroundStyle(trendIsPositive ? Color.vitaMint : Color.vitaNegative)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background((trendIsPositive ? Color.vitaMint : Color(hex: "E05C5C")) .opacity(0.12)
-                )
+                .background((trendIsPositive ? Color.vitaMint : Color.vitaNegative).opacity(0.12))
                 .clipShape(Capsule())
             }
             

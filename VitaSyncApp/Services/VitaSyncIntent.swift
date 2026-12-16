@@ -93,10 +93,9 @@ struct SnippetMetric: View {
                 .font(.system(size: 14))
                 .foregroundStyle(Color.vitaPrimary)
             Text(value)
-                .font(.subheadline)
-                .fontWeight(.medium)
+                .font(.vitaStat(.subheadline))
             Text(unit)
-                .font(.caption2)
+                .font(.vitaMicro)
                 .foregroundStyle(.secondary)
         }
     }

@@ -159,8 +159,7 @@ struct FoodResultView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(result.name)
-                        .font(.title3)
-                        .fontWeight(.medium)
+                        .font(.system(.title3, design: .default, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(result.confidencePercent)
                         .font(.caption)
@@ -170,11 +169,10 @@ struct FoodResultView: View {
                 // Calorie Badge
                 VStack(spacing: 2){
                     Text("\(result.calories)")
-                        .font(.title2)
-                        .fontWeight(.medium)
+                        .font(.vitaStat())
                         .foregroundStyle(Color.vitaMint)
                     Text("kcal")
-                        .font(.caption2)
+                        .font(.vitaMicro)
                         .foregroundStyle(.white.opacity(0.6))
                 }
             }
@@ -196,7 +194,7 @@ struct FoodResultView: View {
                 Button(action: onRescan) {
                     Label("Rescan", systemImage: "arrow.counterclockwise")
                         .font(.subheadline)
-                        .fontWeight(.medium)
+                        .fontWeight(.semibold)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -210,7 +208,7 @@ struct FoodResultView: View {
                         systemImage: isSaved ? "checkmark.circle.fill" : "plus.circle.fill"
                     )
                     .font(.subheadline)
-                    .fontWeight(.medium)
+                    .fontWeight(.semibold)
                     .foregroundStyle(isSaved ? Color.vitaMint : .black)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)

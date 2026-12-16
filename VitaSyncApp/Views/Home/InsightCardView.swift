@@ -23,8 +23,7 @@ struct InsightCardView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 5))
                 
                 Text("VitaSync insight")
-                    .font(.caption)
-                    .fontWeight(.medium)
+                    .vitaEyebrowStyle()
                     .foregroundStyle(Color.vitaPrimary)
             }
             .padding(.horizontal, 10)
@@ -41,20 +40,20 @@ struct InsightCardView: View {
                 }
             } else {
                 Text(text)
-                    .font(.subheadline)
+                    .font(.vitaBody)
                     .lineSpacing(5)
                     .foregroundStyle(.primary)
                     .transition(.opacity)
-                
+
             }
-            
+
             // Footer
             HStack(spacing: 5) {
                 Circle()
                     .fill(Color.vitaMint)
                     .frame(width: 10, height: 10)
                 Text("Generated from your last 7 days")
-                                    .font(.caption)
+                                    .font(.vitaCaption)
                                     .foregroundStyle(.secondary)
                 }
             }

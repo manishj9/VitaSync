@@ -51,12 +51,11 @@ private struct CalorieSummaryCard: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today's calories")
-                    .font(.caption)
+                    .vitaEyebrowStyle()
                     .foregroundStyle(.secondary)
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text("\(totalCalories)")
-                        .font(.title)
-                        .fontWeight(.medium)
+                        .font(.vitaStat(.title))
                         .foregroundStyle(Color.vitaPrimary)
                     Text("kcal")
                         .font(.subheadline)
@@ -97,8 +96,7 @@ private struct CalorieRing: View {
                 .rotationEffect(.degrees(-90))
                 .animation(.easeInOut(duration: 0.6), value: totalCalories)
             Text("\(Int(progress * 100))%")
-                .font(.caption2)
-                .fontWeight(.medium)
+                .font(.vitaStat(.caption2))
                 .foregroundStyle(Color.vitaPrimary)
         }
     }
@@ -116,7 +114,7 @@ private struct ScanMealButton: View {
             HStack {
                 Image(systemName: "camera.fill")
                 Text("Scan a meal")
-                    .fontWeight(.medium)
+                    .fontWeight(.semibold)
             }
             .font(.subheadline)
             .foregroundStyle(.white)

@@ -46,6 +46,13 @@ struct TrendsView: View {
                     Spacer()
                 }
                 
+                // Error state
+                if let error = viewModel.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
                 // Summary Cards Row
                 HStack(spacing: 10) {
                     SummaryStatCard(
@@ -77,10 +84,10 @@ struct TrendsView: View {
                     title: "Resting heart rate",
                     unit: "bpm",
                     data: viewModel.heartRateData,
-                    color: Color(hex: "E05C5C"),
+                    color: .vitaNegative,
                     higherIsBetter: false
                 )
-                
+
                 MetricChartCard(
                     title: "HRV",
                     unit: "ms",
@@ -88,12 +95,12 @@ struct TrendsView: View {
                     color: .vitaMint,
                     higherIsBetter: true
                 )
-                
+
                 MetricChartCard(
                     title: "Sleep",
                     unit: "h",
                     data: viewModel.sleepData,
-                    color: Color(hex: "9B7FF4"),
+                    color: .vitaPrimaryLight,
                     higherIsBetter: true
                 )
                 
@@ -117,18 +124,17 @@ struct SummaryStatCard: View {
     let label: String
     let value: String
     let unit: String
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption2)
+                .font(.vitaMicro)
                 .foregroundStyle(.tertiary)
             HStack(alignment: .lastTextBaseline, spacing: 2) {
                 Text(value)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(.vitaStat(.subheadline))
                 Text(unit)
-                    .font(.caption2)
+                    .font(.vitaMicro)
                     .foregroundStyle(.secondary)
             }
         }

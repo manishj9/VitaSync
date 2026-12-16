@@ -17,20 +17,19 @@ struct MetricCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption)
+                .font(.vitaMicro)
                 .foregroundStyle(.tertiary)
             HStack(alignment: .lastTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.title2)
-                    .fontWeight(.medium)
+                    .font(.vitaStat())
                 Text(unit)
-                    .font(.caption)
+                    .font(.vitaCaption)
                     .foregroundStyle(.secondary)
             }
-            
+
             Text(trend)
-                .font(.caption)
-                .foregroundStyle(trendUp ? .vitaMint : Color(hex: "#E05C5C"))
+                .font(.vitaCaption)
+                .foregroundStyle(trendUp ? Color.vitaMint : Color.vitaNegative)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

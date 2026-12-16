@@ -1,0 +1,12 @@
+{
+  "name": "vitasync-functions",
+  "description": "VitaSync Gemini proxy — keeps the Gemini API key server-side only.",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.0.0"
+  }
+}
